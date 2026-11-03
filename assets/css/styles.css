@@ -165,38 +165,66 @@ body {
   transition: background-color .35s ease, color .35s ease;
 }
 
-/* Decorative scroll sequence; visible only in the dark theme. */
-.scroll-background {
+/* Static charcoal/violet backdrop: no image downloads or scroll rendering work. */
+.portfolio-background {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   z-index: -1;
   pointer-events: none;
-  opacity: .4;
-  filter: brightness(1.12) contrast(1.06) saturate(1.08);
-  background: url('../img/scroll-background/sequence-v2/frame-001.jpg') center / cover no-repeat;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 85% at 105% -12%, rgba(124, 88, 190, .28), rgba(91, 62, 151, .08) 48%, transparent 75%),
+    radial-gradient(ellipse 75% 80% at -16% 116%, rgba(109, 65, 186, .23), rgba(77, 48, 133, .06) 50%, transparent 76%),
+    linear-gradient(135deg, #080910, #0d0c18 55%, #080910);
   contain: strict;
-  transform: translateZ(0);
 }
 
-[data-theme="light"] .scroll-background {
+.portfolio-background::before,
+.portfolio-background::after {
+  content: '';
+  position: absolute;
+  width: 110%;
+  height: 70%;
+  border: 1px solid rgba(196, 181, 253, .035);
+  border-radius: 50%;
+  transform: rotate(18deg);
+}
+
+.portfolio-background::before {
+  top: -55%;
+  right: -48%;
+}
+
+.portfolio-background::after {
+  bottom: -55%;
+  left: -48%;
+}
+
+[data-theme="light"] .portfolio-background {
   display: none;
-  opacity: 0;
-  filter: none;
-  background-image: none;
 }
 
 @media (max-width: 767px) {
-  .scroll-background {
-    opacity: .34;
-    /* Browser toolbar motion must not repeatedly reallocate the canvas. */
+  .portfolio-background {
+    /* Keep the tint stable while the browser toolbar changes the viewport. */
     height: 100lvh;
+    background:
+      radial-gradient(ellipse 110% 65% at 116% -8%, rgba(124, 88, 190, .22), transparent 75%),
+      radial-gradient(ellipse 105% 65% at -20% 112%, rgba(109, 65, 186, .18), transparent 76%),
+      linear-gradient(160deg, #080910, #0d0c18 60%, #080910);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .portfolio-background {
+    background: #080910;
   }
 
-  [data-theme="light"] .scroll-background {
+  .portfolio-background::before,
+  .portfolio-background::after {
     display: none;
-    background-image: none;
   }
 }
 
