@@ -1,6 +1,7 @@
-/* Small, static glass accents. Only navigation and FAQ surfaces are styled here. */
+/* Navigation and FAQ glass surfaces. */
 :root {
   --liquid-header: rgba(16, 15, 23, .94);
+  --liquid-header-highlight: rgba(255, 255, 255, .14);
   --liquid-control: rgba(37, 31, 54, .94);
   --liquid-edge: rgba(216, 204, 255, .24);
   --liquid-shine: rgba(255, 255, 255, .12);
@@ -11,6 +12,7 @@
 
 [data-theme="light"] {
   --liquid-header: rgba(250, 249, 255, .96);
+  --liquid-header-highlight: rgba(255, 255, 255, .55);
   --liquid-control: rgba(247, 244, 255, .96);
   --liquid-edge: rgba(109, 77, 173, .22);
   --liquid-shine: rgba(255, 255, 255, .85);
@@ -19,9 +21,20 @@
 }
 
 :root .header {
-  background: linear-gradient(115deg, var(--liquid-shine), transparent 44%, var(--liquid-tint)), var(--liquid-header);
+  background: transparent;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* Keep the filter the size of the bar while its fixed mobile drawer is open. */
+:root .header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(115deg, var(--liquid-header-highlight), transparent 48%), var(--liquid-header);
   box-shadow: inset 0 1px 0 var(--liquid-shine), inset 0 -1px 0 var(--liquid-edge), 0 3px 14px var(--liquid-shadow);
 }
 
@@ -33,7 +46,11 @@
   backdrop-filter: none;
 }
 
-/* The header supplies desktop blur; individual controls need no nested filters. */
+[data-theme="light"] .header .nav__theme:hover,
+[data-theme="light"] .header .nav__theme:hover i {
+  color: var(--light-accent-hover);
+}
+
 :root .header .nav__link {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -65,20 +82,18 @@
   box-shadow: inset 0 1px 0 var(--liquid-shine);
 }
 
-/* Desktop only: two small, fixed blur surfaces. Phones/tablets use static tints,
-   even in landscape; there are no animated filters or pointer/scroll handlers. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root .header::before {
+    --liquid-header: rgba(22, 19, 34, .76);
+    -webkit-backdrop-filter: blur(6px) saturate(115%);
+    backdrop-filter: blur(6px) saturate(115%);
+  }
+
+  [data-theme="light"] .header::before {
+    --liquid-header: rgba(249, 247, 255, .86);
+  }
+
   @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-    :root .header {
-      --liquid-header: rgba(16, 15, 23, .76);
-      -webkit-backdrop-filter: blur(8px) saturate(120%);
-      backdrop-filter: blur(8px) saturate(120%);
-    }
-
-    [data-theme="light"] .header {
-      --liquid-header: rgba(250, 249, 255, .82);
-    }
-
     .faq-chat .faq-chat__launcher {
       --liquid-launcher: rgba(109, 40, 217, .89);
       -webkit-backdrop-filter: blur(4px);
@@ -87,8 +102,28 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .faq-chat .faq-chat__launcher {
+    transition: transform 120ms ease-out;
+  }
+
+  :root .header .nav__theme:active,
+  .faq-chat .faq-chat__launcher:active {
+    transform: scale(.98);
+    transition-duration: 120ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root .header .nav__theme,
+  :root .header .nav__theme i {
+    transform: none;
+    transition: none;
+  }
+}
+
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  :root .header {
+  :root .header::before {
     background: var(--container-color);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
