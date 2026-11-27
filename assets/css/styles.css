@@ -993,6 +993,12 @@ img {
   }
 }
 
+@media screen and (min-width: 768px) and (max-width: 800px) {
+  .home__profession {
+    font-size: 1.1875rem;
+  }
+}
+
 /*=============== ABOUT ===============*/
 .about__container {
   gap: 2.5rem;

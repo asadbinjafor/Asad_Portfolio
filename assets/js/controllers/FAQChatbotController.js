@@ -24,11 +24,19 @@
       // General project navigation remains available if project data is unavailable.
    }
 
+   const skillsFocusKeywords = [
+      'full stack', 'fullstack', 'software quality', 'quality assurance',
+      'sqa', 'qa', 'software testing', 'testing', 'টেস্টিং', 'এসকিউএ', 'কিউএ',
+   ]
+
    const faqs = [
       {
          id: 'skills', label: 'Skills', question: 'What are Asad\'s skills?',
          keywords: ['skill', 'skills', 'technology', 'technologies', 'tech stack', 'programming', 'language', 'languages', 'php', 'react', 'next.js', 'nestjs', 'javascript', 'typescript', 'java', 'c#', 'c++', 'দক্ষতা', 'স্কিল', 'প্রযুক্তি', 'ki paro'],
-         answer: 'Asad works with TypeScript, JavaScript, PHP, Java, C# and C++. His portfolio includes React, Next.js, NestJS, MySQL, PostgreSQL and Oracle Database projects.',
+         answer: 'Asad has hands-on experience in full-stack web development and is developing his skills in ' +
+            'software quality assurance (SQA) and software testing through coursework and training.\n\n' +
+            'Asad works with TypeScript, JavaScript, PHP, Java, C# and C++. ' +
+            'His portfolio includes React, Next.js, NestJS, MySQL, PostgreSQL and Oracle Database projects.',
          links: [['Explore technologies', '#technologies']],
       },
       {
@@ -120,6 +128,10 @@
          }
       }
       if (best) return best
+      // An explicit request for a CV, project or internship takes priority over a skill mentioned in it.
+      if (skillsFocusKeywords.some((keyword) => contains(query, keyword))) {
+         return faqs.find((faq) => faq.id === 'skills')
+      }
       const about = faqs.find((faq) => faq.id === 'about')
       if (about.keywords.some((keyword) => contains(query, keyword))) return about
       if (['hi', 'hello', 'hey', 'হ্যালো', 'সালাম', 'help', 'সাহায্য', 'thanks', 'thank you'].some((word) => contains(query, word))) {
@@ -129,6 +141,16 @@
          answer: 'I only have preset answers about this portfolio. Try a topic below, or contact Asad directly for anything else.',
          links: [['Contact Asad', '#contact']],
       }
+   }
+
+   function scrollToLatestMessage() {
+      log.scrollTop = log.scrollHeight
+      const latest = log.lastElementChild
+      if (!latest) return
+
+      // Show the start of a reply when it cannot fit in the message area.
+      const clippedTop = log.getBoundingClientRect().top - latest.getBoundingClientRect().top
+      if (clippedTop > 0) log.scrollTop -= Math.ceil(clippedTop)
    }
 
    function appendMessage(content, isUser = false) {
@@ -153,7 +175,7 @@
       log.appendChild(message)
       // Keep this session's DOM bounded. Closing/reopening does not duplicate listeners.
       while (log.childElementCount > 30) log.firstElementChild.remove()
-      log.scrollTop = log.scrollHeight
+      if (!isUser) scrollToLatestMessage()
    }
 
    function setOpen(open, restoreFocus = false) {
@@ -161,7 +183,7 @@
       launcher.setAttribute('aria-expanded', String(open))
       launcher.setAttribute('aria-label', open ? 'Close portfolio FAQ' : 'Open portfolio FAQ')
       if (open) {
-         log.scrollTop = log.scrollHeight
+         scrollToLatestMessage()
          close.focus({ preventScroll: true })
       } else if (restoreFocus) launcher.focus({ preventScroll: true })
    }
