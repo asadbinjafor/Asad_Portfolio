@@ -45,24 +45,19 @@
       <!-- Structured Data -->
    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://asadbinjafor.github.io/Asad_Portfolio/#website","url":"https://asadbinjafor.github.io/Asad_Portfolio/","name":"Mohammad Asad Bin Jafor Portfolio","description":"Portfolio of Mohammad Asad Bin Jafor — final-year CSE student at AIUB. Full-stack web developer specializing in PHP, MySQL, JavaScript, Java, and C#. Explore projects, developer journey, technologies, achievements, and contact.","inLanguage":"en-US","publisher":{"@id":"https://asadbinjafor.github.io/Asad_Portfolio/#person"}},{"@type":"ProfilePage","@id":"https://asadbinjafor.github.io/Asad_Portfolio/#webpage","url":"https://asadbinjafor.github.io/Asad_Portfolio/","name":"Mohammad Asad Bin Jafor | Full Stack Web Developer & CSE Student","description":"Portfolio of Mohammad Asad Bin Jafor — final-year CSE student at AIUB. Full-stack web developer specializing in PHP, MySQL, JavaScript, Java, and C#. Explore projects, developer journey, technologies, achievements, and contact.","isPartOf":{"@id":"https://asadbinjafor.github.io/Asad_Portfolio/#website"},"about":{"@id":"https://asadbinjafor.github.io/Asad_Portfolio/#person"},"inLanguage":"en-US"},{"@type":"Person","@id":"https://asadbinjafor.github.io/Asad_Portfolio/#person","name":"Mohammad Asad Bin Jafor","url":"https://asadbinjafor.github.io/Asad_Portfolio/","image":"https://asadbinjafor.github.io/Asad_Portfolio/assets/img/og-image.svg","email":"asadbinjafor@gmail.com","jobTitle":"Full-Stack Web Developer & CSE Student","alumniOf":{"@type":"CollegeOrUniversity","name":"American International University-Bangladesh"},"knowsAbout":["PHP","MySQL","JavaScript","Java","C#","Web Development","Software Engineering","TypeScript","React","Next.js","NestJS","PostgreSQL","Oracle Database","Software Requirements Engineering"],"sameAs":["https://www.linkedin.com/in/mohammadasadbinjafor/","https://github.com/asadbinjafor","https://www.facebook.com/mohammadasadbinjafor/","https://www.instagram.com/asad________01"]}]}</script>
    
-      <link rel="preconnect" href="https://fonts.googleapis.com">
-   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Unbounded:wght@200..900&display=swap">
-   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css">
-   <link rel="stylesheet" href="assets/css/styles.css?v=94">
+   <link rel="preload" href="assets/img/home-perfil.webp" as="image" fetchpriority="high">
+   <link rel="stylesheet" href="assets/fonts/fonts.css">
+   <link rel="stylesheet" href="assets/fonts/remixicon-4.6.0/remixicon.css">
+   <link rel="stylesheet" href="assets/css/styles.css?v=95">
    <link rel="stylesheet" href="assets/css/faq-chatbot.css?v=1">
    <link rel="stylesheet" href="assets/css/liquid-glass.css?v=1">
    <script>
       (function () {
+         if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
          var stored = localStorage.getItem('asad-portfolio-theme');
          var theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
          document.documentElement.setAttribute('data-theme', theme);
       })();
-   </script>
-   <script>
-      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-      window.scrollTo(0, 0);
    </script>
 </head>
 <body>
@@ -112,7 +107,7 @@
       </div>
    </nav>
 </header>
-   <script src="assets/js/controllers/MobileNavController.js?v=2"></script>
+   <script defer src="assets/js/controllers/MobileNavController.js?v=3"></script>
 
    <main class="main" id="main-content">
       <section class="home section" id="home" aria-label="Introduction">
@@ -3755,13 +3750,13 @@
    <script defer src="assets/js/controllers/FAQChatbotController.js?v=3"></script>
    <script defer src="assets/js/controllers/ThemeController.js?v=3"></script>
    <script defer src="assets/js/controllers/ContactCopyController.js?v=45"></script>
-   <script defer src="assets/js/controllers/AppController.js?v=52"></script>
-   <script defer src="assets/js/controllers/JourneyController.js?v=14"></script>
-   <script defer src="assets/js/controllers/HomeTypingController.js?v=3"></script>
-   <script defer src="assets/js/controllers/ProjectsController.js?v=7"></script>
+   <script defer src="assets/js/controllers/AppController.js?v=53"></script>
+   <script defer src="assets/js/controllers/JourneyController.js?v=15"></script>
+   <script defer src="assets/js/controllers/HomeTypingController.js?v=4"></script>
+   <script defer src="assets/js/controllers/ProjectsController.js?v=8"></script>
    <script defer src="assets/js/controllers/ProjectModalController.js?v=6"></script>
    <script defer src="assets/js/controllers/ServicesController.js?v=2"></script>
-   <script defer src="assets/js/controllers/TechnologiesController.js?v=4"></script>
+   <script defer src="assets/js/controllers/TechnologiesController.js?v=5"></script>
    <script defer src="assets/js/controllers/AchievementsController.js?v=4"></script>
       <script defer src="assets/js/controllers/ContactFormController.js?v=48"></script>
       <script defer src="assets/js/controllers/AnalyticsController.js?v=2"></script>

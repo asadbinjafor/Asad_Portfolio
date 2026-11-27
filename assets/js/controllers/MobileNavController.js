@@ -1,5 +1,5 @@
 /**
- * Mobile navigation — loads synchronously right after header.
+ * Mobile navigation and breakpoint-specific keyboard access.
  */
 (function () {
    'use strict'
@@ -7,12 +7,12 @@
    var menu = document.getElementById('nav-menu')
    var toggle = document.getElementById('nav-toggle')
    var closeBtn = document.getElementById('nav-close')
-   var MOBILE_MAX = 1023
+   var mobileNav = window.matchMedia('(max-width: 1023px)')
 
    if (!menu || !toggle) return
 
    function isMobileNav() {
-      return window.innerWidth <= MOBILE_MAX
+      return mobileNav.matches
    }
 
    function setNavOpen(isOpen) {
@@ -92,5 +92,5 @@
       }
    })
 
-   window.addEventListener('resize', syncNavAccessibility)
+   mobileNav.addEventListener('change', syncNavAccessibility)
 })()

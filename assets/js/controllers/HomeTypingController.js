@@ -19,13 +19,7 @@
 
    if (!words.length) return
 
-   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-   if (prefersReducedMotion) {
-      typingEl.textContent = words[0]
-      cursorEl?.classList.add('home__typing-cursor-static')
-      return
-   }
+   const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
    let wordIndex = 0
    let charIndex = 0
@@ -50,16 +44,9 @@
       return TYPE_SPEED
    }
 
-   function schedule(nextDelay) {
-      window.clearTimeout(timerId)
-      timerId = null
-      if (document.hidden || !homeVisible) return
-      timerId = window.setTimeout(tick, nextDelay)
-   }
-
    function tick() {
       timerId = null
-      if (document.hidden || !homeVisible) return
+      if (document.hidden || !homeVisible || motion.matches) return
       const currentWord = words[wordIndex]
       let delay = TYPE_SPEED
 
@@ -84,32 +71,43 @@
          }
       }
 
-      schedule(delay)
+      timerId = window.setTimeout(tick, delay)
    }
 
-   document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
+   function syncPlayback() {
+      const paused = document.hidden || !homeVisible || motion.matches
+      home?.classList.toggle('home--paused', paused)
+      cursorEl?.classList.toggle('home__typing-cursor-static', motion.matches)
+      if (paused) {
          window.clearTimeout(timerId)
          timerId = null
-         return
+         if (motion.matches) {
+            wordIndex = 0
+            charIndex = words[0].length
+            isDeleting = true
+            if (typingEl.textContent !== words[0]) typingEl.textContent = words[0]
+         }
+      } else if (timerId === null) {
+         if (isDeleting && charIndex === words[wordIndex].length) {
+            timerId = window.setTimeout(tick, PAUSE_AFTER_TYPE)
+         } else {
+            tick()
+         }
       }
+   }
 
-      schedule(PAUSE_AFTER_DELETE)
-   })
+   document.addEventListener('visibilitychange', syncPlayback)
+   motion.addEventListener('change', syncPlayback)
 
    // Offscreen typing and glow animations should not keep repainting the page
    // while a mobile visitor reads later sections.
    if (home && 'IntersectionObserver' in window) {
       const observer = new IntersectionObserver(([entry]) => {
          homeVisible = entry.isIntersecting
-         home.classList.toggle('home--paused', !homeVisible)
-         if (!homeVisible) {
-            window.clearTimeout(timerId)
-            timerId = null
-         } else if (timerId === null) schedule(PAUSE_AFTER_DELETE)
+         syncPlayback()
       })
       observer.observe(home)
    }
 
-   tick()
+   syncPlayback()
 })()

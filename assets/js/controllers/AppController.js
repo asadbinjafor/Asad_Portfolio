@@ -1,132 +1,64 @@
-/*=============== SCROLL TO TOP ON LOAD ===============*/
-if ('scrollRestoration' in history) {
-   history.scrollRestoration = 'manual'
-}
-
-function scrollPageToTop() {
-   if (!window.location.hash) {
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' in window ? 'instant' : 'auto' })
-   }
-}
-
-scrollPageToTop()
-
-function getScrollOffset() {
+/* Native anchor scrolling uses the fixed header offset from styles.css. */
+(() => {
    const header = document.getElementById('header')
-   const buffer = 12
-   return header ? header.offsetHeight + buffer : 72
-}
+   const sections = Array.from(document.querySelectorAll('main > section[id]'), section => ({
+      section,
+      link: document.querySelector(`.nav__link[href="#${section.id}"]`),
+      top: 0,
+      bottom: 0,
+   }))
 
-function updateScrollOffsetVar() {
-   document.documentElement.style.setProperty('--scroll-offset', `${getScrollOffset()}px`)
-}
+   window.getScrollOffset = () => header ? header.offsetHeight + 12 : 72
 
-window.getScrollOffset = getScrollOffset
-updateScrollOffsetVar()
-window.addEventListener('resize', updateScrollOffsetVar, { passive: true })
+   let previousOffset = 0
+   let activeLink = null
+   let metricsDirty = true
+   let frame = 0
 
-window.addEventListener('load', () => {
-   document.body.style.height = 'auto'
-   document.documentElement.style.height = 'auto'
-   scrollPageToTop()
-})
-
-/*=============== MOBILE NAV (see MobileNavController.js) ===============*/
-
-document.querySelectorAll('a[href^="#"]').forEach((link) => {
-   link.addEventListener('click', (event) => {
-      const hash = link.getAttribute('href')
-      if (!hash || hash === '#') return
-
-      const target = document.querySelector(hash)
-      if (!target) return
-
-      event.preventDefault()
-      window.portfolioCloseNavMenu?.()
-
-      const top = target.getBoundingClientRect().top + window.scrollY - getScrollOffset()
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-      window.scrollTo({
-         top: Math.max(0, top),
-         behavior: prefersReducedMotion ? 'auto' : 'smooth',
-      })
-
-      if (hash !== window.location.hash) {
-         history.pushState(null, '', hash)
+   function updateScrollState() {
+      frame = 0
+      const y = window.scrollY
+      if (metricsDirty) {
+         const offset = window.getScrollOffset()
+         for (const entry of sections) {
+            const rect = entry.section.getBoundingClientRect()
+            entry.top = y + rect.top - offset
+            entry.bottom = entry.top + rect.height
+         }
+         if (offset !== previousOffset) {
+            document.documentElement.style.setProperty('--scroll-offset', `${offset}px`)
+            previousOffset = offset
+         }
+         metricsDirty = false
       }
 
-      window.setTimeout(scrollActive, prefersReducedMotion ? 0 : 350)
-   })
-})
-
-/*=============== SCROLL SECTIONS ACTIVE LINK ===============*/
-const sections = Array.from(document.querySelectorAll('main > section[id]')).map((section) => ({
-   section,
-   link: document.querySelector(`.nav__link[href="#${section.id}"]`),
-   top: 0,
-   bottom: 0,
-}))
-let sectionMetricsDirty = true
-let scrollOffset = getScrollOffset()
-
-function measureSections() {
-   scrollOffset = getScrollOffset()
-   const y = window.pageYOffset
-   sections.forEach((entry) => {
-      const rect = entry.section.getBoundingClientRect()
-      entry.top = rect.top + y - scrollOffset
-      entry.bottom = entry.top + rect.height
-   })
-   sectionMetricsDirty = false
-}
-
-
-function scrollActive() {
-   const scrollY = window.pageYOffset
-   if (sectionMetricsDirty) measureSections()
-
-   sections.forEach((entry) => {
-      entry.link?.classList.toggle('active-link', scrollY >= entry.top && scrollY < entry.bottom)
-   })
-}
-
-/*=============== HEADER SCROLL ===============*/
-function scrollHeader() {
-   const header = document.getElementById('header')
-   if (window.scrollY >= 50) {
-      header?.classList.add('scroll-header')
-   } else {
-      header?.classList.remove('scroll-header')
+      // Browsers round anchor destinations to the nearest scrollable pixel.
+      const link = sections.find(entry => y + 0.5 >= entry.top && y + 0.5 < entry.bottom)?.link ?? null
+      if (link !== activeLink) {
+         activeLink?.classList.remove('active-link')
+         link?.classList.add('active-link')
+         activeLink = link
+      }
+      header?.classList.toggle('scroll-header', y >= 50)
    }
-}
 
-/*=============== SCROLL PERFORMANCE (RAF) ===============*/
-let scrollFramePending = false
+   function queueScrollState() {
+      if (!frame) frame = requestAnimationFrame(updateScrollState)
+   }
 
-function runScrollTasks() {
-   scrollActive()
-   scrollHeader()
+   function invalidateMetrics() {
+      metricsDirty = true
+      queueScrollState()
+   }
 
-
-   scrollFramePending = false
-}
-
-function queueScrollTasks() {
-   if (scrollFramePending) return
-   scrollFramePending = true
-   requestAnimationFrame(runScrollTasks)
-}
-
-window.addEventListener('scroll', queueScrollTasks, { passive: true })
-function invalidateSectionMetrics() {
-   sectionMetricsDirty = true
-   queueScrollTasks()
-}
-window.addEventListener('resize', invalidateSectionMetrics, { passive: true })
-window.addEventListener('load', invalidateSectionMetrics)
-const sectionSizeObserver = new ResizeObserver(invalidateSectionMetrics)
-sections.forEach(({ section }) => sectionSizeObserver.observe(section))
-sectionSizeObserver.observe(document.body)
-document.fonts?.ready.then(invalidateSectionMetrics)
-queueScrollTasks()
+   window.addEventListener('scroll', queueScrollState, { passive: true })
+   window.addEventListener('resize', invalidateMetrics, { passive: true })
+   window.addEventListener('pageshow', invalidateMetrics)
+   if ('ResizeObserver' in window) {
+      const observer = new ResizeObserver(invalidateMetrics)
+      for (const { section } of sections) observer.observe(section)
+      if (header) observer.observe(header)
+   }
+   document.fonts?.ready.then(invalidateMetrics)
+   queueScrollState()
+})()

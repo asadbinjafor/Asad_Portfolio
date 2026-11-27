@@ -28,9 +28,7 @@
       }
 
       function scrollToTarget(element) {
-         if (!element) return
-         const top = element.getBoundingClientRect().top + window.scrollY - (window.getScrollOffset?.() ?? 72)
-         window.scrollTo({ top: Math.max(top, 0), behavior: 'smooth' })
+         element?.scrollIntoView({ block: 'start' })
       }
 
       function setActiveTab(tab) {

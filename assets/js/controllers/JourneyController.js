@@ -118,30 +118,16 @@
    }
 
    function focusCard(termSlug) {
-      if (!termSlug) return
-
       const target = Array.from(cards).find(
          (card) => card.dataset.term === termSlug && !card.classList.contains('journey__card-hidden')
       )
 
-      if (!target) return
+      if (!target) return false
 
       cards.forEach((card) => card.classList.remove('journey__card--focused'))
       target.classList.add('journey__card--focused')
-
-      requestAnimationFrame(() => {
-         target.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-      })
-   }
-
-   function scrollToJourney() {
-      const target = academicProgress?.classList.contains('journey__academic-progress--visible')
-         ? academicProgress
-         : document.getElementById('journey')
-      if (!target) return
-
-      const top = target.getBoundingClientRect().top + window.scrollY - (window.getScrollOffset?.() ?? 72)
-      window.scrollTo({ top: Math.max(top, 0), behavior: 'smooth' })
+      target.scrollIntoView({ block: 'nearest' })
+      return true
    }
 
    function scrollToAboutStats(statKey) {
@@ -149,10 +135,7 @@
          ? document.querySelector(`.about__stat-journey[data-stat-key="${statKey}"]`)
          : null
       const section = target || document.getElementById('about-stats') || document.getElementById('about')
-      if (!section) return
-
-      const top = section.getBoundingClientRect().top + window.scrollY - (window.getScrollOffset?.() ?? 72)
-      window.scrollTo({ top: Math.max(top, 0), behavior: 'smooth' })
+      section?.scrollIntoView({ block: 'start' })
    }
 
    function matchesStatState(mode, year) {
@@ -184,19 +167,9 @@
          el.classList.toggle('about__skill--active', el === statEl)
       })
 
-      scrollToJourney()
-
-      if (mode === 'credits') {
+      if (mode === 'credits' || mode === 'all') {
          showCreditsCards()
-         return
-      }
-
-      if (mode === 'all') {
-         showCreditsCards()
-         return
-      }
-
-      if (mode === 'year' && year) {
+      } else if (mode === 'year' && year) {
          const tab = Array.from(tabs).find((item) => item.dataset.year === year)
          if (tab) {
             setActiveTab(tab)
@@ -204,11 +177,10 @@
             if (statKey === '12th') {
                setSemesterHideVisible(true)
             }
-            if (focus) {
-               requestAnimationFrame(() => focusCard(focus))
-            }
+            if (focus && focusCard(focus)) return
          }
       }
+      document.getElementById('journey')?.scrollIntoView({ block: 'start' })
    }
 
    function init() {
@@ -241,6 +213,7 @@
       document.querySelectorAll('.about__stat-journey').forEach((statEl) => {
          statEl.addEventListener('click', (event) => {
             event.preventDefault()
+            if (location.hash !== statEl.hash) history.pushState(null, '', statEl.hash)
             activateFromStat(statEl)
          })
       })

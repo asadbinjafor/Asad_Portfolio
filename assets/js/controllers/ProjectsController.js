@@ -4,16 +4,15 @@
 (function () {
    'use strict'
 
-   const DESKTOP_BREAKPOINT = 768
-   const GAP = 16
+   const twoColumns = window.matchMedia('(min-width: 768px)')
 
-   let carousel, track, viewport, allSlides, slides, dotsContainer, counterEl, filtersContainer
+   let carousel, track, allSlides, slides, dotsContainer, counterEl, filtersContainer
    let currentPage = 0
    let activeFilter = 'all'
-   let touchStartX = 0
+   let touchStart = null
 
    function getPerView() {
-      return window.innerWidth >= DESKTOP_BREAKPOINT ? 2 : 1
+      return twoColumns.matches ? 2 : 1
    }
 
    function refreshSlides() {
@@ -23,30 +22,6 @@
    function getTotalPages() {
       if (!slides.length) return 1
       return Math.ceil(slides.length / getPerView())
-   }
-
-   function getViewportWidth() {
-      return viewport.clientWidth
-   }
-
-   function getSlideWidth() {
-      const perView = getPerView()
-      const vw = getViewportWidth()
-      return Math.floor((vw - GAP * (perView - 1)) / perView)
-   }
-
-   function getPageWidth() {
-      const perView = getPerView()
-      return perView * (getSlideWidth() + GAP)
-   }
-
-   function setSlideSizes() {
-      const slideWidth = getSlideWidth()
-      allSlides.forEach((slide) => {
-         slide.style.flex = `0 0 ${slideWidth}px`
-         slide.style.width = `${slideWidth}px`
-      })
-      track.style.gap = `${GAP}px`
    }
 
    function buildDots() {
@@ -80,16 +55,16 @@
          start === end ? `${startStr} / ${totalStr}` : `${startStr}-${endStr} / ${totalStr}`
    }
 
-   function updateUI() {
+   function updateUI(animate = false) {
       const maxPage = getTotalPages() - 1
       if (currentPage > maxPage) currentPage = maxPage
       if (currentPage < 0) currentPage = 0
 
-      setSlideSizes()
-      track.classList.add('is-sliding')
-      track.style.transform = slides.length
-         ? `translate3d(-${Math.round(currentPage * getPageWidth())}px, 0, 0)`
-         : 'translate3d(0, 0, 0)'
+      // Each page spans the viewport plus one inter-slide gap in both layouts.
+      track.classList.toggle('projects__track--animated', animate)
+      track.style.transform = currentPage
+         ? `translateX(calc(-${currentPage} * (100% + var(--projects-gap))))`
+         : ''
 
       const dots = dotsContainer.querySelectorAll('.projects__dot')
       dots.forEach((dot, i) => {
@@ -101,24 +76,18 @@
 
    function goToPage(page) {
       const maxPage = getTotalPages() - 1
-      currentPage = Math.max(0, Math.min(page, maxPage))
-      updateUI()
+      const next = Math.max(0, Math.min(page, maxPage))
+      if (next === currentPage) return
+      currentPage = next
+      updateUI(true)
    }
 
-   let isNavigating = false
-
    function nextPage() {
-      if (isNavigating || !slides.length) return
-      isNavigating = true
       goToPage(currentPage + 1)
-      setTimeout(() => { isNavigating = false }, 400)
    }
 
    function prevPage() {
-      if (isNavigating || !slides.length) return
-      isNavigating = true
       goToPage(currentPage - 1)
-      setTimeout(() => { isNavigating = false }, 400)
    }
 
    function setActiveFilterButton(filter) {
@@ -200,12 +169,11 @@
 
       carousel = document.getElementById('projects-carousel')
       track = document.getElementById('projects-track')
-      viewport = document.getElementById('projects-viewport')
       allSlides = document.querySelectorAll('#projects-track .projects__slide')
       dotsContainer = document.getElementById('projects-dots')
       counterEl = document.getElementById('projects-counter')
 
-      if (!carousel || !track || !viewport || !allSlides.length || !dotsContainer) {
+      if (!carousel || !track || !allSlides.length || !dotsContainer) {
          return
       }
 
@@ -227,25 +195,26 @@
       })
 
       carousel.addEventListener('touchstart', (e) => {
-         touchStartX = e.changedTouches[0].screenX
+         touchStart = e.touches.length === 1 ? e.touches[0] : null
       }, { passive: true })
 
       carousel.addEventListener('touchend', (e) => {
-         const diff = touchStartX - e.changedTouches[0].screenX
-         if (Math.abs(diff) > 50) {
-            diff > 0 ? nextPage() : prevPage()
-         }
+         const start = touchStart
+         const end = e.changedTouches[0]
+         touchStart = null
+         if (!start || start.identifier !== end.identifier) return
+         const dx = start.clientX - end.clientX
+         const dy = start.clientY - end.clientY
+         if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) goToPage(currentPage + Math.sign(dx))
       }, { passive: true })
 
-      window.addEventListener('resize', () => {
+      carousel.addEventListener('touchcancel', () => { touchStart = null }, { passive: true })
+
+      twoColumns.addEventListener('change', () => {
+         const previousPerView = twoColumns.matches ? 1 : 2
+         currentPage = Math.floor(currentPage * previousPerView / getPerView())
          buildDots()
          updateUI()
-      })
-
-      track.addEventListener('transitionend', (event) => {
-         if (event.propertyName === 'transform') {
-            track.classList.remove('is-sliding')
-         }
       })
 
       window.ProjectsCarousel = { next: nextPage, prev: prevPage, goToPage, applyFilter }
