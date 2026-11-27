@@ -46,7 +46,8 @@
 
    function tick() {
       timerId = null
-      if (document.hidden || !homeVisible || motion.matches) return
+      // The motion change listener cancels the timer and sets the full title.
+      if (document.hidden || !homeVisible) return
       const currentWord = words[wordIndex]
       let delay = TYPE_SPEED
 
